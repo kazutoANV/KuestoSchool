@@ -1986,7 +1986,229 @@ pages.themes = () => {
   document.body.appendChild(tree);
  }
 })();
+// ===== v2: taklif/ro'yxat kodlari olib tashlandi, Firebase email tasdiqlash =====
+function ensureSocial(u){
+  if(!u.friends) u.friends=[];
+  if(!u.notifs) u.notifs=[];
+  if(u.xp==null) u.xp=0;
+  if(!u.hist) u.hist=[];
+  if(!u.children) u.children=[];
+  if(!u.role) u.role='student';
+  if(u.approved===undefined) u.approved = u.role!=='teacher';
+}
+USERS.forEach(ensureSocial);
+function fbMsg(e){
+  const m={'auth/email-already-in-use':'Bu email allaqachon ro‘yxatdan o‘tgan','auth/invalid-email':'Email noto‘g‘ri','auth/weak-password':'Parol juda oddiy','auth/invalid-credential':'Email yoki parol noto‘g‘ri','auth/user-not-found':'Bunday foydalanuvchi yo‘q','auth/wrong-password':'Parol noto‘g‘ri','auth/too-many-requests':'Juda ko‘p urinish. Keyinroq urinib ko‘ring'};
+  return m[e && e.code] || ('Xatolik: ' + ((e && e.message) || (e && e.code) || 'noma’lum'));
+}
+function fbOk(){ return !!(window.fbReady && window.fbAuth); }
+function freshReg(){ return {step:1,role:'',g:'',ism:'',fam:'',user:'',email:'',sinf:'8-A',friend:'',pass:'',pass2:'',terms:false,sentVerify:false,uid:'',tries:0}; }
+REG = freshReg();
+function regValidate(){
+  if(REG.step===1){
+    if(!REG.role) return err('Rolni tanlang');
+    if(!REG.g) return err('Jinsni tanlang');
+    if(!REG.ism.trim() || !REG.fam.trim()) return err('Ism va familiyani kiriting');
+  }
+  if(REG.step===2){
+    const u=REG.user.trim().toLowerCase();
+    if(!/^[a-z0-9_]{4,20}$/.test(u)) return err('Username 4–20 belgi: lotin harf, raqam yoki _');
+    if(USERS.some(x=>x.username===u)) return err('Bu username band');
+    if(!/^\S+@\S+\.\S+$/.test(REG.email.trim())) return err('Email noto‘g‘ri');
+    if(REG.role==='student' && REG.friend.trim() && !findUserByName(REG.friend)) return err('Bunday do‘st username’i topilmadi');
+    if(REG.role==='parent'){
+      const c=findUserByName(REG.friend);
+      if(!c || c.role!=='student') return err('Farzandingizning username’i topilmadi');
+    }
+  }
+  if(REG.step===3){
+    if(pwScore(REG.pass)<4) return err('Parol barcha talablarga javob berishi kerak');
+    if(REG.pass!==REG.pass2) return err('Parollar mos emas');
+    if(!REG.terms) return err('Shartlarga rozilik bering');
+  }
+  return true;
+}
+function regNext(){
+  regCollect();
+  if(!regValidate()) return;
+  REG.step++; regRender();
+}
+function regSend(){
+  regCollect();
+  if(!fbOk()) return err('Firebase ulanmagan. Developer panelda Firebase sozlamalarini tekshiring');
+  const cur=fbAuth.currentUser;
+  if(cur && cur.email===REG.email.trim()){
+    return cur.sendEmailVerification().then(()=>{ REG.sentVerify=true; regRender(); toast('Tasdiqlash xati qayta yuborildi'); }).catch(e=>err(fbMsg(e)));
+  }
+  fbAuth.createUserWithEmailAndPassword(REG.email.trim(), REG.pass)
+    .then(c=>c.user.sendEmailVerification())
+    .then(()=>{ REG.sentVerify=true; regRender(); toast('Tasdiqlash xati yuborildi'); })
+    .catch(e=>err(fbMsg(e)));
+}
+function regCheck(){
+  if(!fbOk()) return err('Firebase ulanmagan');
+  const cur=fbAuth.currentUser;
+  if(!cur) return err('Avval tasdiqlash xatini yuboring');
+  cur.reload().then(()=>{
+    const u=fbAuth.currentUser;
+    if(!u || !u.emailVerified) return err('Email hali tasdiqlanmagan. Xatdagi havolani bosing');
+    REG.uid=u.uid;
+    createAccount();
+  }).catch(e=>err(fbMsg(e)));
+}
+function regStepHtml(){
+  const steps=['Shaxsiy','Hisob','Xavfsizlik','Email tasdiqlash'];
+  const prog=`<div style="display:flex;gap:6px;margin:18px 0 6px">${steps.map((_,i)=>`<span style="flex:1;height:4px;border-radius:9px;background:${i<REG.step?'var(--accent)':'rgba(127,127,127,.25)'};transition:background .4s"></span>`).join('')}</div><p class="sub" style="font-size:12px">${REG.step}/4 · ${steps[REG.step-1]}</p>`;
+  let b='';
+  if(REG.step===1){
+    const roles=[['student','O‘quvchi','book'],['parent','Ota-ona','family'],['teacher','O‘qituvchi','teacher']];
+    b=`<div class="gender" style="grid-template-columns:repeat(3,1fr)">${roles.map(([k,l,i])=>`<button type="button" class="gbtn ${REG.role===k?'on':''}" onclick="regCollect();REG.role='${k}';regRender()">${ic(i,26)}<span>${l}</span></button>`).join('')}</div>
+    <div class="gender">${GENDER.map(([k,l,d])=>`<button type="button" class="gbtn ${REG.g===k?'on':''}" onclick="regCollect();REG.g='${k}';regRender()"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></button>`).join('')}</div>
+    <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}" placeholder="Masalan: Ayaulim"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}" placeholder="Masalan: Karimova"></div></div>`;
+  } else if(REG.step===2){
+    const extra = REG.role==='student' ? `<div class="field"><label>${ic('friend',16)} Do‘stingizning username’i (ixtiyoriy)</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div>`
+      : REG.role==='parent' ? `<div class="field"><label>${ic('family',16)} Farzandingizning username’i</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div>`
+      : '<p class="sub" style="font-size:12px">O‘qituvchi hisobi developer tomonidan tasdiqlanadi.</p>';
+    b=`<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: ayaulim_07"></div>
+    <div class="field"><label>Email</label><input id="r-email" value="${REG.email}" placeholder="ism@maktab.uz"></div>
+    ${REG.role==='student' ? `<div class="field"><label>Sinf</label><select id="r-sinf">${SINFS.map(s=>`<option ${REG.sinf===s?'selected':''}>${s}</option>`).join('')}</select></div>` : ''}
+    ${extra}`;
+  } else if(REG.step===3){
+    b=`<div class="field"><label>Parol</label><input id="r-pass" type="password" value="${REG.pass}" oninput="regPw()"></div>
+    <div class="pwbar"><span id="pw-m" style="width:${pwScore(REG.pass)*25}%"></span></div>
+    <div class="rules">${PW_RULES.map((r,i)=>`<span id="pr${i}" class="${r[1](REG.pass)?'okr':''}">${r[0]}</span>`).join('')}</div>
+    <div class="field"><label>Parolni tasdiqlang</label><input id="r-pass2" type="password" value="${REG.pass2}"></div>
+    <label class="terms"><input type="checkbox" id="r-terms" ${REG.terms?'checked':''} style="width:auto;margin-top:3px"><span>Maxfiylik siyosati va foydalanish shartlariga roziman</span></label>`;
+  } else {
+    b = REG.sentVerify
+      ? `<p class="sub" style="margin-bottom:12px">${REG.email} manziliga tasdiqlash xati yuborildi. Xatdagi havolani oching, so‘ng pastdagi tugmani bosing.</p>`
+      : `<p class="sub" style="margin-bottom:12px">Email manzilingizga tasdiqlash xati yuboriladi. Hisob faqat email tasdiqlangandan keyin yaratiladi.</p>`;
+  }
+  const back = REG.step>1 ? `<button class="back-btn" onclick="regCollect();REG.step--;regRender()">Orqaga</button>` : '';
+  let act;
+  if(REG.step<4) act=`<button class="btn-main" onclick="regNext()">Davom etish ${ic('play',16)}</button>`;
+  else if(!REG.sentVerify) act=`<button class="btn-main" onclick="regSend()">Tasdiqlash xatini yuborish ${ic('play',16)}</button>`;
+  else act=`<button class="btn-main" onclick="regCheck()">Tasdiqladim ${ic('check',16)}</button>`;
+  return prog + b + `<div id="err" class="err"></div><div class="navrow">${back}${act}</div>`;
+}
+function createAccount(){
+  const role=REG.role;
+  const u={username:REG.user.trim().toLowerCase(), name:REG.ism.trim(), fam:REG.fam.trim(), cls:role==='student'?REG.sinf:'', email:REG.email.trim(), pass:'', uid:REG.uid, g:REG.g, role, approved:role!=='teacher', xp:0, tests:0, hist:[], notifs:[], friends:[], children:[], perfect:false};
+  ensureSocial(u);
+  if(role==='student' && REG.friend.trim()){
+    const f=findUserByName(REG.friend);
+    if(f){ u.friends=[f.username]; f.friends=(f.friends||[]).concat([u.username]); f.notifs.push({type:'friend', t:'Yangi do‘st!', d:`${u.name} ${u.fam} (@${u.username}) sizni do‘st qilib ro‘yxatdan o‘tdi`, time:new Date().toLocaleString('uz-UZ'), read:false}); }
+  }
+  if(role==='parent'){
+    const c=findUserByName(REG.friend);
+    if(c){ u.children=[c.username]; c.notifs.push({type:'friend', t:'Ota-ona bog‘landi', d:`${u.name} ${u.fam} (ota-ona) sizning profilingizga bog‘landi`, time:new Date().toLocaleString('uz-UZ'), read:false}); }
+  }
+  if(role==='teacher') u.notifs.push({type:'friend', t:'Tasdiqlash kutilmoqda', d:'Developer hisobingizni tasdiqlashi kerak', time:new Date().toLocaleString('uz-UZ'), read:false});
+  USERS.push(u);
+  REG=freshReg();
+  if(fbOk() && fbAuth.currentUser) fbAuth.signOut().catch(()=>{});
+  save();
+  if(!u.approved){ route(); toast('Hisob yaratildi. Developer tasdiqlagach kirasiz'); return; }
+  USER=u; location.hash='dashboard'; route(); toast('Xush kelibsiz, '+u.name+'!');
+}
+function doLogin(){
+  const id=$('#l-email').value.trim().toLowerCase(), p=$('#l-pass').value;
+  const u=USERS.find(x=>x.username===id || (x.email||'').toLowerCase()===id);
+  if(!u) return err('Login yoki parol noto‘g‘ri');
+  if(!u.approved) return err('Hisob hali developer tomonidan tasdiqlanmagan');
+  const finish=()=>{ USER=u; location.hash = u.role==='dev' ? 'admin' : 'dashboard'; route(); };
+  if(u.role==='dev' || !u.uid){
+    if(u.pass!==p) return err('Login yoki parol noto‘g‘ri');
+    return finish();
+  }
+  if(!fbOk()) return err('Firebase ulanmagan. Keyinroq urinib ko‘ring');
+  fbAuth.signInWithEmailAndPassword(u.email, p).then(c=>{
+    if(!c.user.emailVerified){ fbAuth.signOut(); return err('Email hali tasdiqlanmagan. Pochtangizdagi xatni tasdiqlang'); }
+    finish();
+  }).catch(e=>err(fbMsg(e)));
+}
+function logoutUser(){ USER=null; REG=freshReg(); if(fbOk() && fbAuth.currentUser) fbAuth.signOut().catch(()=>{}); location.hash='login'; route(); toast('Tizimdan chiqdingiz'); }
+function addFriend(raw){
+  const un=(raw||'').trim().replace(/^@/,'').toLowerCase();
+  if(!USER) return;
+  if(!un) return toast('Username kiriting');
+  const f=findUserByName(un);
+  if(!f) return toast('Bunday username topilmadi');
+  if(f===USER) return toast('O‘zingizni do‘st qilib bo‘lmaydi');
+  if(USER.friends.includes(f.username)) return toast('Bu do‘st allaqachon ro‘yxatda');
+  USER.friends.push(f.username); f.friends=(f.friends||[]).concat([USER.username]);
+  f.notifs.push({type:'friend', t:'Yangi do‘st', d:`@${USER.username} sizni do‘stlar ro‘yxatiga qo‘shdi`, time:new Date().toLocaleString('uz-UZ'), read:false});
+  toast(f.name+' do‘stingiz bo‘ldi'); route();
+}
+function removeFriend(un){
+  USER.friends=USER.friends.filter(x=>x!==un);
+  const o=findUserByName(un); if(o) o.friends=(o.friends||[]).filter(x=>x!==USER.username);
+  route(); toast('Do‘st o‘chirildi');
+}
+pages.friends = () => {
+  const friends=USER.friends.map(findUserByName).filter(Boolean);
+  return `${head('Do‘stlar', friends.length+' ta do‘st')}
+  <div class="card" style="margin-bottom:16px"><h2>Do‘st qo‘shish</h2><p class="sub" style="margin:4px 0 14px">Do‘stingizning username’ini yozing.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="fr-user" placeholder="@username" style="flex:1;min-width:200px"><button class="btn primary" onclick="addFriend($('#fr-user').value)">${ic('plus')} Qo‘shish</button></div></div>
+  <div class="card"><h2>Do‘stlarim</h2>${friends.length ? friends.map(f=>`<div class="row"><div class="avatar">${f.name[0]}</div><div class="grow">${f.name} ${f.fam}<div class="sub" style="font-size:12px">@${f.username} · ${f.cls||roleLabel(f)}</div></div><button class="btn" onclick="removeFriend('${f.username}')">${ic('x')}</button></div>`).join('') : '<p class="sub">Hozircha do‘stlar yo‘q.</p>'}</div>`;
+};
+function linkChildByName(raw){
+  const c=findUserByName(raw);
+  if(!USER) return;
+  if(!c || c.role!=='student') return toast('Farzand topilmadi');
+  if((USER.children||[]).includes(c.username)) return toast('Bu farzand allaqachon bog‘langan');
+  USER.children.push(c.username);
+  c.notifs.push({type:'friend', t:'Ota-ona bog‘landi', d:`${USER.name} ${USER.fam} (ota-ona) sizning profilingizga bog‘landi`, time:new Date().toLocaleString('uz-UZ'), read:false});
+  toast(c.name+' bog‘landi'); route();
+}
+pages.parent = () => {
+  if(!(USER.role==='parent' || USER.role==='dev')) return head('Ruxsat yo‘q','Bu bo‘lim ota-onalar uchun');
+  const kids = USER.role==='dev' ? USERS.filter(u=>u.role==='student') : (USER.children||[]).map(findUserByName).filter(Boolean);
+  return `${head('Ota-ona kabineti','Farzandingizni username orqali bog‘lang')}
+  <div class="card" style="max-width:560px;margin-bottom:16px"><h2>Farzandni bog‘lash</h2><p class="sub" style="margin:6px 0 14px">Farzandingizning username’ini kiriting.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="pk" placeholder="@farzand_username" style="flex:1;min-width:180px"><button class="btn primary" onclick="linkChildByName($('#pk').value)">${ic('plus')} Bog‘lash</button></div></div>
+  ${kids.length ? kids.map(k=>{ const h=k.hist||[]; const avg=h.length?Math.round(h.reduce((a,x)=>a+x.s/x.n,0)/h.length*100):0; return `<div class="card" style="margin-bottom:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div class="avatar">${k.name[0]}</div><div class="grow"><strong>${k.name} ${k.fam}</strong><div class="sub" style="font-size:12px">${k.cls} · ${k.tests||0} ta test · O‘rtacha ${avg}%</div></div><span class="pill">${ic('bolt',14)} ${k.xp||0} XP</span></div>`; }).join('') : '<div class="card"><p class="sub">Hozircha bog‘langan farzand yo‘q.</p></div>'}`;
+};
+pages.settings = () => `${head('Profil','Shaxsiy ma’lumotlar va sozlamalar')}
+  <div class="card" style="max-width:560px;margin-bottom:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+   <div class="avatar" style="width:64px;height:64px;font-size:22px">${USER.name[0]}</div>
+   <div class="grow"><h2 style="margin:0">${USER.name} ${USER.fam}</h2><p class="sub">@${USER.username} · ${roleLabel(USER)}</p><p class="sub" style="font-size:12px">${USER.xp||0} XP · Level ${lvl().n}</p></div>
+   <button class="btn" onclick="logoutUser()">${ic('logout')} Chiqish</button></div>
+  <div class="card" style="max-width:560px">
+   <div class="row" style="border:0"><div class="grow">Mavzu</div><button class="btn" onclick="toggleTheme();route()">${ic('moon')} O‘zgartirish</button></div>
+   <div class="row" style="border:0"><div class="grow">Yangi bildirishnomalar</div><span class="pill ok">${(USER.notifs||[]).filter(n=>!n.read).length} ta</span></div></div>`;
+function approveTeacher(un){
+  const t=findUserByName(un); if(!t) return;
+  t.approved=true;
+  t.notifs.push({type:'friend', t:'Hisob tasdiqlandi', d:'Endi tizimga kirishingiz mumkin', time:new Date().toLocaleString('uz-UZ'), read:false});
+  save(); toast(t.name+' tasdiqlandi'); route();
+}
+function ustozlarTab(){
+  const list=USERS.filter(u=>u.role==='teacher');
+  return `<div class="card"><h2>O‘qituvchi hisoblari</h2><p class="sub" style="margin:6px 0 14px">Yangi o‘qituvchilar developer tasdiqlagandan keyin kira oladi.</p>${list.length ? list.map(u=>`<div class="row"><div class="grow">${u.name} ${u.fam}<div class="sub" style="font-size:12px">@${u.username} · ${u.email||''}</div></div>${u.approved?'<span class="pill ok">Tasdiqlangan</span>':`<button class="btn primary" onclick="approveTeacher('${u.username}')">Tasdiqlash</button>`}</div>`).join('') : '<p class="sub">O‘qituvchi hisoblari yo‘q.</p>'}</div>`;
+}
+ADM_TABS = [['users','Foydalanuvchilar'],['bank','Savollar'],['daily','Testlar'],['site','Sayt matnlari'],['firebase','Firebase'],['ustozlar','O‘qituvchilar'],['ann','E’lonlar']];
+pages.admin = () => {
+  if(!USER || USER.role!=='dev') return head('Ruxsat yo‘q','Bu bo‘lim faqat dasturchi uchun');
+  const t=ADM.tab;
+  return `${head('Developer panel','Hammasini tahrirlash')}
+  <div class="tabs">${ADM_TABS.map(([k,l])=>`<button class="${t===k?'on':''}" onclick="admTab('${k}')">${l}</button>`).join('')}</div>
+  ${t==='users'?usersTab():t==='bank'?bankTab():t==='daily'?testsTab():t==='site'?siteTab():t==='firebase'?firebaseTab():t==='ustozlar'?ustozlarTab():annTab()}`;
+};
+function renderNav(active){
+  const can = p => {
+    if(!USER || p.id==='login') return false;
+    if(p.id==='admin') return USER.role==='dev';
+    if(p.id==='teacher') return USER.role==='dev' || (USER.role==='teacher' && USER.approved!==false);
+    if(p.id==='parent') return USER.role==='parent' || USER.role==='dev';
+    return true;
+  };
+  const groups=[]; let cur=null;
+  PAGES.forEach(p=>{ if(p.group){ cur={g:p.group, list:[]}; groups.push(cur); } else if(cur && can(p)) cur.list.push(p); });
+  $('#nav').innerHTML = (!USER ? '' : groups.filter(g=>g.list.length).map(g=>`<small>${g.g}</small>` + g.list.map(p=>`<a href="#${p.id}" class="${p.id===active?'active':''}" onclick="closeSide()">${ic(p.i)}${p.t}</a>`).join('')).join(''));
+}
 window.addEventListener('hashchange', route);
+
 route();
 </script>
 <script>
