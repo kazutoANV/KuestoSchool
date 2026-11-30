@@ -2355,6 +2355,168 @@ const _ensureSocialV7 = ensureSocial;
   st.textContent = 'main{max-width:none !important} #view{max-width:none} .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}';
   document.head.appendChild(st);
 })();
+
+// ===== v8: reyting (sinf + level), to‘liq profil, turnir =====
+let TOUR = {name:'Haftalik turnir', subject:'Aralash testlar', active:true, players:{}};
+try{ const t=localStorage.getItem('kuesto_tour_v1'); if(t) TOUR=JSON.parse(t); }catch(e){}
+function saveTour(){ try{ localStorage.setItem('kuesto_tour_v1', JSON.stringify(TOUR)); }catch(e){} }
+(function(){
+  const idx=PAGES.findIndex(p=>p.id==='ranking');
+  if(idx>=0 && !PAGES.some(p=>p.id==='turnir')) PAGES.splice(idx+1,0,{id:'turnir', t:'Turnir', i:'trophy'});
+  const _fq=finishQuiz;
+  finishQuiz=function(){
+    const s=score;
+    const inTour = USER && TOUR.active && TOUR.players[USER.username]!==undefined;
+    _fq();
+    if(inTour){ TOUR.players[USER.username]+=s; saveTour(); }
+  };
+})();
+function joinTour(){
+  if(!USER) return;
+  if(!TOUR.active) return toast('Turnir yopilgan');
+  if(TOUR.players[USER.username]!==undefined) return toast('Siz allaqachon qatnashyapsiz');
+  TOUR.players[USER.username]=0; saveTour(); toast('Turnirga qo‘shildingiz'); route();
+}
+function newTour(){
+  const name=($('#tour-name')||{}).value||'Yangi turnir';
+  TOUR={name:name.trim()||'Yangi turnir', subject:'Aralash testlar', active:true, players:{}};
+  saveTour(); toast('Yangi turnir boshlandi'); route();
+}
+function closeTour(){ TOUR.active=false; saveTour(); toast('Turnir yopildi'); route(); }
+pages.ranking = () => {
+  const list=USERS.slice().sort((a,b)=>(b.xp||0)-(a.xp||0));
+  return `${head('Reyting','Barcha o‘quvchilar — XP bo‘yicha')}
+  <div class="card">${list.length ? list.map((u,i)=>`<div class="row"><span class="rank">${i+1}</span><div class="avatar">${u.name[0]}</div><div class="grow">${u.name} ${u.fam}<div class="sub" style="font-size:12px">@${u.username} · ${u.cls||'—'} · Level ${Math.floor((u.xp||0)/100)}</div></div><span class="pill">${ic('bolt',14)} ${u.xp||0} XP</span></div>`).join('') : '<p class="sub">Hozircha reyting bo‘sh.</p>'}</div>`;
+};
+pages.turnir = () => {
+  const rows=Object.entries(TOUR.players).map(([un,sc])=>({u:findUserByName(un),sc})).filter(r=>r.u).sort((a,b)=>b.sc-a.sc);
+  const joined = USER && TOUR.players[USER.username]!==undefined;
+  const isDev = USER && USER.role==='dev';
+  return `${head(TOUR.name, TOUR.active ? 'Turnir ochiq · '+rows.length+' ishtirokchi' : 'Turnir yopilgan')}
+  <div class="card" style="margin-bottom:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+   <div class="grow"><h2 style="margin:0">Qoidalar</h2><p class="sub" style="margin-top:6px">Qo‘shiling, keyin istalgan fan testini ishlang. Har bir to‘g‘ri javob turnir ballini oshiradi.</p></div>
+   ${TOUR.active && !joined ? `<button class="btn primary" onclick="joinTour()">${ic('plus')} Qatnashish</button>` : joined ? '<span class="pill ok">Qatnashyapsiz</span>' : ''}
+  </div>
+  <div class="card"><h2>Natijalar</h2>${rows.length ? rows.map((r,i)=>`<div class="row"><span class="rank">${i+1}</span><div class="avatar">${r.u.name[0]}</div><div class="grow">${r.u.name} ${r.u.fam}<div class="sub" style="font-size:12px">${r.u.cls||'—'} · Level ${Math.floor((r.u.xp||0)/100)}</div></div><span class="pill">${r.sc} ball</span></div>`).join('') : '<p class="sub">Hali ishtirokchilar yo‘q.</p>'}</div>
+  ${isDev ? `<div class="card" style="margin-top:16px"><h2>Boshqarish</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="tour-name" placeholder="Turnir nomi" style="flex:1;min-width:200px"><button class="btn primary" onclick="newTour()">Yangi turnir</button><button class="btn" onclick="closeTour()">Yopish</button></div></div>` : ''}`;
+};
+pages.settings = () => {
+  const notifs=(USER.notifs||[]).filter(n=>!n.read).length;
+  const lvlN=Math.floor((USER.xp||0)/100), cur=(USER.xp||0)%100;
+  const kids=(USER.children||[]).length, fr=(USER.friends||[]).length;
+  const ach=[(USER.tests||0)>0, !!USER.perfect, (USER.xp||0)>=1000].filter(Boolean).length;
+  const rows=[['Rol', roleLabel(USER)],['Username','@'+USER.username],['ID', USER.uid6],['Email', USER.email||'—'],['Sinf', USER.cls||'—'],['Level', lvlN+' ('+cur+'/100 XP)'],['Jami XP', USER.xp||0],['Testlar', USER.tests||0],['Do‘stlar', fr],['Farzandlar', kids],['Yutuqlar', ach+' / 3'],['Yangi bildirishnomalar', notifs]];
+  return `${head('Profil','Shaxsiy ma’lumotlar')}
+  <div class="card" style="max-width:640px;margin-bottom:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+   <div class="avatar" style="width:72px;height:72px;font-size:26px">${USER.name[0]}</div>
+   <div class="grow"><h2 style="margin:0">${USER.name} ${USER.fam}</h2><p class="sub">${roleLabel(USER)}</p></div>
+   <button class="btn" onclick="logoutUser()">${ic('logout')} Chiqish</button></div>
+  <div class="card" style="max-width:640px;margin-bottom:16px">${rows.map(([k,v])=>`<div class="row"><div class="grow sub">${k}</div><strong>${v}</strong></div>`).join('')}</div>
+  <div class="card" style="max-width:640px"><div class="row" style="border:0"><div class="grow">Mavzu</div><button class="btn" onclick="toggleTheme();route()">${ic('moon')} O‘zgartirish</button></div></div>`;
+};
+// ===== v9: reytingda sinf ko‘rinadi (developer ham sinf bilan) =====
+USERS.forEach(u=>{ if(u.role==='dev' && (!u.cls || u.cls==='Developer')) u.cls='11-A'; });
+save();
+
+// ===== v10: do‘st chati, duellar, 8-sinf kitoblar bo‘limi =====
+let CHAT_WITH=null;
+let CHATS={}; try{ CHATS=JSON.parse(localStorage.getItem('kuesto_chat_v1')||'{}'); }catch(e){}
+let DUELS=[]; try{ DUELS=JSON.parse(localStorage.getItem('kuesto_duel_v1')||'[]'); }catch(e){}
+let LIB_TAB='lessons';
+let BOOKS=[];
+function saveV10(){ try{ localStorage.setItem('kuesto_chat_v1', JSON.stringify(CHATS)); localStorage.setItem('kuesto_duel_v1', JSON.stringify(DUELS)); }catch(e){} }
+function pairKey(a,b){ return [a,b].sort().join('|'); }
+function notifyU(un,t,d){ const u=findUserByName(un); if(!u) return; u.notifs=(u.notifs||[]).concat([{type:'friend',t,d,time:new Date().toLocaleString('uz-UZ'),read:false}]); }
+function myFriends(){ return (USER.friends||[]).map(findUserByName).filter(Boolean); }
+function sendChat(){
+  const i=$('#chat-in'); const t=((i&&i.value)||'').trim();
+  if(!t || !CHAT_WITH) return;
+  const k=pairKey(USER.username, CHAT_WITH);
+  (CHATS[k]=CHATS[k]||[]).push({from:USER.username, t, time:new Date().toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})});
+  notifyU(CHAT_WITH, 'Yangi xabar', `@${USER.username}: ${t.slice(0,60)}`);
+  saveV10(); save(); route();
+}
+pages.chat = () => {
+  const fr=myFriends();
+  if(!fr.length) return `${head('Chat','Do‘stlaringiz bilan')}<div class="card"><p class="sub">Avval do‘st qo‘shing.</p></div>`;
+  if(!CHAT_WITH || !fr.some(f=>f.username===CHAT_WITH)) CHAT_WITH=fr[0].username;
+  const msgs=CHATS[pairKey(USER.username,CHAT_WITH)]||[];
+  return `${head('Chat','Do‘stlaringiz bilan')}
+  <div style="display:grid;grid-template-columns:220px 1fr;gap:16px">
+   <div class="card">${fr.map(f=>`<div class="row" style="cursor:pointer;${f.username===CHAT_WITH?'color:var(--accent)':''}" onclick="CHAT_WITH='${f.username}';route()"><div class="avatar">${f.name[0]}</div><div class="grow">${f.name}</div></div>`).join('')}</div>
+   <div class="card" style="display:flex;flex-direction:column;gap:10px;min-height:360px">
+    <div style="display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:420px">${msgs.length ? msgs.map(m=>`<div style="align-self:${m.from===USER.username?'flex-end':'flex-start'};background:${m.from===USER.username?'var(--accent)':'var(--surface)'};color:${m.from===USER.username?'#fff':'inherit'};padding:8px 12px;border-radius:12px;max-width:75%;font-size:14px">${esc2(m.t)}<div style="font-size:10px;opacity:.7">${m.time}</div></div>`).join('') : '<p class="sub">Xabar yo‘q.</p>'}</div>
+    <div style="display:flex;gap:8px;margin-top:auto"><input id="chat-in" placeholder="Xabar yozing..." onkeydown="if(event.key==='Enter')sendChat()" style="flex:1"><button class="btn primary" onclick="sendChat()">${ic('play')}</button></div>
+   </div></div>`;
+};
+function duelSend(){
+  const to=$('#du-to').value, sub=$('#du-sub').value;
+  if(!to) return toast('Do‘st tanlang');
+  const qs=(BANK[sub]||[]).slice(0,3);
+  if(!qs.length) return toast('Bu fan uchun savol yo‘q');
+  DUELS.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), from:USER.username, to, subject:sub, status:'pending', qs, prog:{}, score:{}, done:{}});
+  notifyU(to,'Duel taklifi', `@${USER.username} sizni ${sub} fanidan duelga chaqirdi`);
+  saveV10(); save(); toast('Duel yuborildi'); route();
+}
+function duelRespond(id, ok){
+  const d=DUELS.find(x=>x.id===id); if(!d) return;
+  if(!ok){ d.status='rejected'; notifyU(d.from,'Duel rad etildi', `@${d.to} duelni rad etdi`); }
+  else { d.status='active'; d.prog={[d.from]:0,[d.to]:0}; d.score={[d.from]:0,[d.to]:0}; d.done={[d.from]:false,[d.to]:false}; notifyU(d.from,'Duel qabul qilindi', `@${d.to} duelni qabul qildi`); }
+  saveV10(); save(); route();
+}
+function duelAnswer(id, i){
+  const d=DUELS.find(x=>x.id===id); if(!d || d.status!=='active') return;
+  const me=USER.username, q=d.qs[d.prog[me]]; if(!q) return;
+  if(i===q.a) d.score[me]++;
+  d.prog[me]++;
+  if(d.prog[me]>=d.qs.length){
+    d.done[me]=true;
+    if(d.done[d.from] && d.done[d.to]){
+      d.status='finished';
+      const a=d.score[d.from], b=d.score[d.to];
+      const w = a===b ? 'durang' : 'g‘olib: @'+(a>b?d.from:d.to);
+      [d.from,d.to].forEach(u=>notifyU(u,'Duel yakunlandi', `Natija ${a}:${b} — ${w}`));
+    }
+  }
+  saveV10(); save(); route();
+}
+pages.duel = () => {
+  const fr=myFriends();
+  const incoming=DUELS.filter(d=>d.to===USER.username && d.status==='pending');
+  const cur=DUELS.find(d=>d.status==='active' && (d.from===USER.username||d.to===USER.username) && !d.done[USER.username]);
+  const waiting=DUELS.filter(d=>d.status==='active' && (d.from===USER.username||d.to===USER.username) && d.done[USER.username] && !d.done[d.from===USER.username?d.to:d.from]);
+  const finished=DUELS.filter(d=>d.status==='finished' && (d.from===USER.username||d.to===USER.username)).slice(-5).reverse();
+  let quiz='';
+  if(cur){
+    const q=cur.qs[cur.prog[USER.username]];
+    const opp=cur.from===USER.username?cur.to:cur.from;
+    quiz = `<div class="card" style="margin-bottom:16px"><h2>Duel: ${cur.subject} · @${opp}</h2><p class="sub" style="margin:6px 0 12px">Savol ${cur.prog[USER.username]+1} / ${cur.qs.length} · Ballingiz: ${cur.score[USER.username]}</p>
+     <h2 style="font-size:18px;margin-bottom:12px">${esc2(q.q)}</h2>${q.o.map((o,i)=>`<button class="opt" onclick="duelAnswer('${cur.id}',${i})">${esc2(o)}</button>`).join('')}</div>`;
+  }
+  return `${head('Duellar','Do‘stingizni bellashuvga chaqiring')}
+  ${quiz}
+  ${waiting.length ? `<div class="card" style="margin-bottom:16px"><p class="sub">Qarshi tomon testni tugatishini kutilmoqda...</p></div>` : ''}
+  ${incoming.length ? `<div class="card" style="margin-bottom:16px"><h2>Kiruvchi takliflar</h2>${incoming.map(d=>`<div class="row"><div class="grow">@${d.from} · ${d.subject}</div><button class="btn primary" onclick="duelRespond('${d.id}',true)">Qabul</button><button class="btn" onclick="duelRespond('${d.id}',false)">Rad</button></div>`).join('')}</div>` : ''}
+  <div class="card" style="margin-bottom:16px"><h2>Yangi duel</h2>${fr.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><select id="du-to" style="flex:1;min-width:160px">${fr.map(f=>`<option value="${f.username}">${f.name} (@${f.username})</option>`).join('')}</select><select id="du-sub" style="flex:1;min-width:160px">${SUBJECTS.map(s=>`<option>${s}</option>`).join('')}</select><button class="btn primary" onclick="duelSend()">${ic('plus')} Chaqirish</button></div>` : '<p class="sub">Duel uchun avval do‘st qo‘shing.</p>'}</div>
+  <div class="card"><h2>So‘nggi duellar</h2>${finished.length ? finished.map(d=>`<div class="row"><div class="grow">@${d.from} vs @${d.to} · ${d.subject}</div><span class="pill">${d.score[d.from]}:${d.score[d.to]}</span></div>`).join('') : '<p class="sub">Hali tugagan duel yo‘q.</p>'}</div>`;
+};
+const _libV10 = pages.library;
+pages.library = () => {
+  const tabs = `<div class="tabs" style="margin-bottom:14px"><button class="${LIB_TAB==='lessons'?'on':''}" onclick="LIB_TAB='lessons';route()">Darslar</button><button class="${LIB_TAB==='books'?'on':''}" onclick="LIB_TAB='books';route()">8-sinf kitoblari</button></div>`;
+  if(LIB_TAB==='books'){
+    const body = BOOKS.length ? BOOKS.map(b=>`<div class="card" style="margin-bottom:12px"><h2>${esc2(b.t)}</h2><p class="sub">${b.mavzular.length} ta mavzu</p></div>`).join('')
+      : '<div class="card"><p class="sub">8-sinf kitoblari hali qo‘shilmagan. Kitoblar ro‘yxati qo‘shilgach, bu yerda ko‘rinadi.</p></div>';
+    return `${head('Elektron kutubxona','8-sinf kitoblari')}${tabs}${body}`;
+  }
+  return tabs + _libV10();
+};
+(function(){
+  const idx=PAGES.findIndex(p=>p.id==='friends');
+  if(idx>=0){
+    if(!PAGES.some(p=>p.id==='chat')) PAGES.splice(idx+1,0,{id:'chat', t:'Chat', i:'msg'});
+    if(!PAGES.some(p=>p.id==='duel')) PAGES.splice(idx+2,0,{id:'duel', t:'Duellar', i:'bolt'});
+  }
+})();
 window.addEventListener('hashchange', route);
 
 route();
@@ -2368,6 +2530,51 @@ try{
     window.fbReady = true;
   } else { window.fbReady = false; console.warn("Firebase config yoki SDK topilmadi"); }
 }catch(e){ window.fbReady = false; console.error("Firebase ulanish xatosi:", e); }
+</script>
+
+<script>
+// ===== v11: Firestore bilan onlayn sinxronizatsiya =====
+(function(){
+  if(!window.fbDb) return;
+  const ref = fbDb.collection('kuesto').doc('state');
+  let applying=false, pushT=null, lastPushed=0;
+  function payload(){
+    const users = USERS.map(u=>{ const c=Object.assign({}, u); delete c.pass; return c; });
+    return {users, chats:CHATS, duels:DUELS, tour:TOUR};
+  }
+  function push(){
+    if(applying) return;
+    clearTimeout(pushT);
+    pushT=setTimeout(()=>{
+      const up=Date.now(); lastPushed=up;
+      ref.set(Object.assign(JSON.parse(JSON.stringify(payload())), {updated:up}))
+         .catch(e=>console.warn('Firestore yozishda xato:', e && e.message));
+    }, 400);
+  }
+  window.cloudPush = push;
+  ref.onSnapshot(snap=>{
+    if(!snap.exists){ push(); return; }
+    const d=snap.data();
+    if(!d || d.updated===lastPushed) return;
+    applying=true;
+    try{
+      if(Array.isArray(d.users)){
+        const oldPass={}; USERS.forEach(u=>{ if(u.pass) oldPass[u.username]=u.pass; });
+        const next=d.users.map(u=>{ if(oldPass[u.username]) u.pass=oldPass[u.username]; return u; });
+        USERS.splice(0, USERS.length, ...next);
+      }
+      if(d.chats) CHATS=d.chats;
+      if(d.duels) DUELS=d.duels;
+      if(d.tour) TOUR=d.tour;
+      if(USER){ const me=USERS.find(x=>x.username===USER.username); if(me) USER=me; }
+      route();
+    } finally { applying=false; }
+  }, err=>console.warn('Firestore o‘qishda xato:', err && err.message));
+  const _save=save, _saveV10=saveV10, _saveTour=saveTour;
+  save=function(){ _save(); push(); };
+  saveV10=function(){ _saveV10(); push(); };
+  saveTour=function(){ _saveTour(); push(); };
+})();
 </script>
 </body>
 </html>
