@@ -2207,6 +2207,30 @@ function renderNav(active){
   PAGES.forEach(p=>{ if(p.group){ cur={g:p.group, list:[]}; groups.push(cur); } else if(cur && can(p)) cur.list.push(p); });
   $('#nav').innerHTML = (!USER ? '' : groups.filter(g=>g.list.length).map(g=>`<small>${g.g}</small>` + g.list.map(p=>`<a href="#${p.id}" class="${p.id===active?'active':''}" onclick="closeSide()">${ic(p.i)}${p.t}</a>`).join('')).join(''));
 }
+
+// ===== v3: 6 xonali random ID, yangi developer akkaunt =====
+function uniqueId6(){
+  let id; do { id = String(100000 + Math.floor(Math.random()*900000)); }
+  while(USERS.some(u=>u.uid6===id));
+  return id;
+}
+const _ensureSocial2 = ensureSocial;
+ensureSocial = function(u){ _ensureSocial2(u); if(!u.uid6) u.uid6 = uniqueId6(); };
+if(!USERS.some(u=>u.username==='karimova')){
+  USERS.push({username:'karimova', pass:'karimova2424', name:'Ayaulim', fam:'Karimova', cls:'Developer', role:'dev', email:'karimova@kuesto.uz', approved:true, xp:0, tests:0, hist:[], notifs:[], friends:[], children:[]});
+}
+USERS.forEach(u=>{ ensureSocial(u); });
+save();
+function usersTab(){
+  if(ADM.eu>=0){
+    const u=USERS[ADM.eu];
+    return `<div class="card" style="max-width:600px"><h2>Tahrirlash: @${u.username} · ID ${u.uid6}</h2>
+     ${[['a-name','Ism',u.name],['a-fam','Familiya',u.fam],['a-user','Username',u.username],['a-email','Email',u.email||''],['a-cls','Sinf',u.cls||''],['a-lvl','Level',Math.floor((u.xp||0)/100)],['a-xp','XP',u.xp||0],['a-pass','Parol',u.pass||'']].map(([id,l,v])=>`<div class="field"><label>${l}</label><input id="${id}" value="${v}"></div>`).join('')}
+     <div style="display:flex;gap:8px"><button class="btn primary" onclick="saveUser()">Saqlash</button><button class="btn" onclick="admTab('users')">Bekor</button></div></div>`;
+  }
+  return `<div class="card">${USERS.map((u,i)=>`<div class="row"><div class="avatar">${u.name[0]}</div><div class="grow"><div style="font-size:14px">${u.name} ${u.fam}</div><div class="sub" style="font-size:12px">@${u.username} · ID ${u.uid6} · ${u.cls||''} · ${u.xp||0} XP</div></div><button class="btn" onclick="ADM.eu=${i};route()">${ic('gear')} Tahrir</button>${u.role!=='dev'?`<button class="btn" onclick="delUser(${i})">${ic('x')}</button>`:''}</div>`).join('')}</div>`;
+}
+pages.settings = (function(old){ return () => old().replace('@'+USER.username+' · ', '@'+USER.username+' · ID '+USER.uid6+' · '); })(pages.settings);
 window.addEventListener('hashchange', route);
 
 route();
