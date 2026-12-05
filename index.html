@@ -264,7 +264,7 @@ const pages = {
  },
 
  ranking: () => {
-  const data=[['Dilnoza R.',2840],['Ayaulim T.',2450],['Jasur K.',2310],['Malika S.',2180],['Oybek N.',2050],['Sardor M.',1990],['Nodira A.',1875],['Bekzod Q.',1720]];
+  const data=[['Dilnoza R.',2840],['Farangiz T.',2450],['Jasur K.',2310],['Malika S.',2180],['Oybek N.',2050],['Sardor M.',1990],['Nodira A.',1875],['Bekzod Q.',1720]];
   return `${head('Reyting','Haftalik TOP 10',`<div class="tabs" style="margin:0"><button class="on" onclick="tabOn(this)">Hafta</button><button onclick="tabOn(this)">Oy</button><button onclick="tabOn(this)">Maktab</button></div>`)}
   <div class="card">${data.map(([n,x],i)=>`<div class="row"><span class="rank">${i+1}</span><div class="avatar">${n[0]}</div><div class="grow">${n}</div><span class="pill">${ic('bolt',14)} ${x} XP</span></div>`).join('')}</div>`;
  },
@@ -310,7 +310,7 @@ const pages = {
 
  teacher: () => `${head('O‘qituvchi kabineti','9-A sinf',`<button class="btn primary" onclick="toast('Yangi test yaratish oynasi ochildi')">${ic('plus')} Test yaratish</button>`)}
   <div class="grid" style="margin-bottom:20px">${statCard('family','O‘quvchilar','28')}${statCard('test','Faol testlar','3')}${statCard('task','Vazifalar','5')}</div>
-  <div class="card"><h2>So‘nggi natijalar</h2>${[['Ayaulim T.',95],['Jasur K.',82],['Malika S.',68]].map(([n,v])=>`<div class="row"><div class="avatar">${n[0]}</div><div class="grow">${n}</div><div style="width:140px"><div class="bar" style="margin:0"><span style="width:${v}%"></span></div></div><span class="sub" style="width:40px;text-align:right">${v}%</span></div>`).join('')}</div>`,
+  <div class="card"><h2>So‘nggi natijalar</h2>${[['Farangiz T.',95],['Jasur K.',82],['Malika S.',68]].map(([n,v])=>`<div class="row"><div class="avatar">${n[0]}</div><div class="grow">${n}</div><div style="width:140px"><div class="bar" style="margin:0"><span style="width:${v}%"></span></div></div><span class="sub" style="width:40px;text-align:right">${v}%</span></div>`).join('')}</div>`,
 
  admin: () => (!USER || USER.role!=='dev') ? `${head('Ruxsat yo‘q','Bu bo‘lim faqat dasturchi akkaunti uchun')}` : `${head('Developer panel','Platforma boshqaruvi · Aslbek Karimov')}
   <div class="grid" style="margin-bottom:20px">${statCard('family','O‘quvchilar','1 240')}${statCard('teacher','O‘qituvchilar','64')}${statCard('test','Testlar','318')}${statCard('chart','Faol bugun','612')}</div>
@@ -318,7 +318,7 @@ const pages = {
 
  settings: () => `${head('Sozlamalar','Profil va ko‘rinish')}
   <div class="card" style="max-width:560px">
-   <div class="field"><label>Ism</label><input value="Ayaulim Tursunova"></div>
+   <div class="field"><label>Ism</label><input value="Farangiz Tursunova"></div>
    <div class="field"><label>Sinf</label><select><option>9-A</option><option>9-B</option></select></div>
    <div class="row" style="border:0"><div class="grow">Dark mode</div><button class="btn" onclick="toggleTheme()">${ic('moon')} O‘zgartirish</button></div>
    <div class="row" style="border:0"><div class="grow">Bildirishnomalar</div><span class="pill ok" style="cursor:pointer" onclick="this.classList.toggle('ok');this.textContent=this.classList.contains('ok')?'Yoqilgan':'O‘chirilgan'">Yoqilgan</span></div>
@@ -561,11 +561,74 @@ pages.admin = () => {
   ${t==='users'?usersTab():t==='bank'?bankTab():t==='daily'?dailyTab():annTab()}`;
 };
 const CONTENT = {brand:'KuestoSchool', heroTitle:'Bilim bellashuvi — bir joyda', heroSub:'Testlar, reyting, XP va turnirlar. Har kuni yangi vazifa, har hafta yangi chempion.', loginTitle:'Kirish'};
+const HARD_POOL = [
+ {q:'x² − 5x + 6 = 0 tenglamaning ildizlari yig‘indisi nechaga teng?', o:['2','3','5','6'], a:2},
+ {q:'log₂64 + log₃81 nechaga teng?', o:['8','9','10','12'], a:2},
+ {q:'sin 30° · cos 60° nechaga teng?', o:['1/4','1/2','√3/4','1/8'], a:0},
+ {q:'1 dan 100 gacha bo‘lgan sonlar orasida 7 ga bo‘linadiganlar nechta?', o:['12','13','14','15'], a:2},
+ {q:'f(x) = x³ − 3x bo‘lsa, f′(2) nechaga teng?', o:['3','6','9','12'], a:2},
+ {q:'Jism 2 m/s² tezlanish bilan tekis tezlanuvchan harakat qilmoqda. 5 s dan keyin tezligi?', o:['5 m/s','10 m/s','15 m/s','20 m/s'], a:1},
+ {q:'Hajm o‘zgarmas bo‘lsa, ideal gaz bosimi absolyut temperaturaga qanday bog‘liq?', o:['teskari proporsional','to‘g‘ri proporsional','bog‘liq emas','kvadratik'], a:1},
+ {q:'U = 5 V, R = 10 Ω bo‘lsa, tok kuchi nechaga teng?', o:['0.5 A','2 A','5 A','50 A'], a:0},
+ {q:'Yorug‘lik havodan suvga o‘tganda sinish burchagi tushish burchagidan qanday bo‘ladi?', o:['katta','kichik','teng','nolga teng'], a:1},
+ {q:'1 mol suvning massasi taxminan nechaga teng?', o:['16 g','18 g','20 g','44 g'], a:1},
+ {q:'pH = 2 eritmada pH = 4 eritmaga nisbatan necha marta ko‘p H⁺ ioni bor?', o:['2 marta','10 marta','100 marta','1000 marta'], a:2},
+ {q:'Avogadro soni taxminan nechaga teng?', o:['6.02·10²³','6.02·10²⁰','3.01·10²³','6.02·10²⁶'], a:0},
+ {q:'Mitozning qaysi bosqichida xromosomalar hujayra tekisligida to‘planadi?', o:['profaza','metafaza','anafaza','telofaza'], a:1},
+ {q:'Insulin qaysi bezda ishlab chiqariladi?', o:['qalqonsimon bez','oshqozon osti bezi','buyrak usti bezi','gipofiz'], a:1},
+ {q:'Ko‘k-yashil suvo‘tlar qanday organizmlar?', o:['eukariot','prokariot','viruslar','zamburug‘lar'], a:1},
+ {q:'Ikkilik 1101 o‘nlik sanoq tizimida nechaga teng?', o:['11','12','13','14'], a:2},
+ {q:'Ikki ichma-ich sikl (n × n) qanday murakkablikka ega?', o:['O(n)','O(n log n)','O(n²)','O(2ⁿ)'], a:2},
+ {q:'Ikkilik qidiruvning (binary search) murakkabligi qanday?', o:['O(n)','O(log n)','O(1)','O(n²)'], a:1},
+ {q:'Stek (stack) qaysi tartibda ishlaydi?', o:['FIFO','LIFO','tasodifiy','ustuvorlik'], a:1},
+ {q:'Choose the correct: "If I ___ rich, I would travel."', o:['am','was','were','be'], a:2},
+ {q:'Passive voice: "They built this house in 1990." → ?', o:['This house built in 1990.','This house was built in 1990.','This house is built in 1990.','This house has built in 1990.'], a:1},
+ {q:'"Rapid" so‘zining sinonimi?', o:['slow','quick','heavy','quiet'], a:1},
+ {q:'Amir Temur davlatining poytaxti qaysi shahar edi?', o:['Buxoro','Samarqand','Toshkent','Xiva'], a:1},
+ {q:'Ulug‘bek rasadxonasi qayerda qurilgan?', o:['Buxoro','Samarqand','Shahrisabz','Termiz'], a:1},
+ {q:'Ikkinchi jahon urushi qachon tugagan?', o:['1941','1943','1945','1948'], a:2},
+ {q:'Qaysi so‘z olmosh?', o:['men','kitob','yugurmoq','chiroyli'], a:0},
+ {q:'Radiusi 7 sm bo‘lgan aylananing yuzi (π = 22/7) nechaga teng?', o:['44','154','22','308'], a:1},
+ {q:'Uchburchakning ichki burchaklari yig‘indisi nechaga teng?', o:['90°','180°','270°','360°'], a:1},
+ {q:'2³ · 2⁴ nechaga teng?', o:['32','64','128','256'], a:2},
+ {q:'Quyidagi sonlardan qaysi biri tub?', o:['21','27','29','33'], a:2}
+];
+const LOGIC_POOL = [
+ {q:'Barcha A lar B. Barcha B lar C. Quyidagilardan qaysi biri albatta to‘g‘ri?', o:['Barcha C lar A','Barcha A lar C','Ba’zi C lar B emas','Hech A C emas'], a:1},
+ {q:'Ketma-ketlikni davom ettiring: 2, 6, 12, 20, 30, ?', o:['40','42','44','48'], a:1},
+ {q:'Ketma-ketlikni davom ettiring: 1, 1, 2, 3, 5, 8, ?', o:['11','12','13','15'], a:2},
+ {q:'Qatorni davom ettiring: A, C, F, J, ?', o:['M','N','O','P'], a:2},
+ {q:'5 kishi bir-biriga bir marta qo‘l berishsa, jami nechta qo‘l berish bo‘ladi?', o:['5','8','10','20'], a:2},
+ {q:'Anvar Bekdan katta, Bek Sardordan katta. Eng kichigi kim?', o:['Anvar','Bek','Sardor','Aniqlab bo‘lmaydi'], a:2},
+ {q:'Bugun seshanba. 100 kundan keyin qaysi kun bo‘ladi?', o:['Dushanba','Chorshanba','Payshanba','Juma'], a:2},
+ {q:'Soat 3:00 da soat va minut strelkalari orasidagi burchak nechaga teng?', o:['60°','90°','120°','180°'], a:1},
+ {q:'Keraksiz so‘zni toping: olma, nok, sabzi, uzum', o:['olma','nok','sabzi','uzum'], a:2},
+ {q:'"P → Q" qoidasi va P rost bo‘lsa, Q haqida nima deyish mumkin?', o:['Q yolg‘on','Q rost','Hech narsa deyish mumkin emas','Q ham rost, ham yolg‘on'], a:1},
+ {q:'Hamma talabalar kitob o‘qiydi. Dilnoza talaba. Demak?', o:['Dilnoza kitob o‘qiydi','Dilnoza kitob o‘qimaydi','Dilnoza talaba emas','Kitob o‘qiydiganlar talaba'], a:0},
+ {q:'Ketma-ketlikni davom ettiring: 3, 6, 11, 18, 27, ?', o:['36','38','40','45'], a:1},
+ {q:'Tanga 3 marta tashlandi. Kamida bir marta gerb tushish ehtimoli?', o:['1/8','1/2','3/8','7/8'], a:3},
+ {q:'Agar x > y va y > z bo‘lsa, quyidagilardan qaysi biri to‘g‘ri?', o:['x < z','x > z','x = z','bog‘liq emas'], a:1},
+ {q:'Ketma-ketlikni davom ettiring: 4, 9, 16, 25, ?', o:['30','36','49','40'], a:1},
+ {q:'Quyidagilardan qaysi biri tub emas: 2, 5, 9, 11?', o:['2','5','9','11'], a:2},
+ {q:'Ba’zi A lar B. Barcha B lar C. Quyidagilardan qaysi biri albatta to‘g‘ri?', o:['Barcha A lar C','Ba’zi A lar C','Barcha C lar B','Hech A C emas'], a:1},
+ {q:'Ketma-ketlikni davom ettiring: 2, 4, 8, 16, ?', o:['24','30','32','64'], a:2},
+ {q:'XIV rim raqamida nechaga teng?', o:['12','13','14','15'], a:2},
+ {q:'A ⊂ B va B ⊂ C bo‘lsa, quyidagilardan qaysi biri to‘g‘ri?', o:['C ⊂ A','A ⊂ C','A = C','A va C kesishmaydi'], a:1},
+ {q:'Keraksiz so‘zni toping: olma, nok, behi, mashina', o:['olma','nok','behi','mashina'], a:3},
+ {q:'4 ta mushuk 4 ta sichqonni 4 daqiqada tutsa, 100 ta mushuk 100 ta sichqonni necha daqiqada tutadi?', o:['1','4','25','100'], a:0},
+ {q:'5 qalam va 5 daftar 5 dollar tursa, 1 qalam va 1 daftar necha dollar turadi?', o:['0.5','1','2','5'], a:0},
+ {q:'Ketma-ketlikni davom ettiring: 1, 4, 9, ?, 25', o:['12','15','16','20'], a:2}
+];
+const SPECIAL = {
+ 'Qiyin testlar': {pool:HARD_POOL, hint:'avval barcha kunlik testlarni topshiring', lock:()=>!SUBJECTS.every(s=>DONE[s]===dayKey())},
+ 'Mantiqiy savollar': {pool:LOGIC_POOL, hint:'avval bugungi "Qiyin testlar"ni topshiring', lock:()=>DONE['Qiyin testlar']!==dayKey()}
+};
+function shuffled(a){ const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; }
 let DONE = {};
 let ADM_TABS = [['users','Foydalanuvchilar'],['bank','Savollar'],['daily','Testlar'],['site','Sayt matnlari'],['ann','E’lonlar']];
 function dayKey(){ const d=new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/86400000); }
-function todaySet(s){ const b=BANK[s]; const n=Math.min(2,b.length); const start=dayKey()%b.length; const out=[]; for(let i=0;i<n;i++) out.push(b[(start+i)%b.length]); return out; }
-function startQuiz(subj){ quizTitle=subj; QZ=todaySet(subj); qi=0; score=0; quizEnd=Date.now()+QZ.length*90000; route(); }
+function todaySet(s){ return shuffled(BANK[s]).slice(0,2); }
+function startQuiz(subj){ const sp=SPECIAL[subj]; if(sp && sp.lock()) return toast('Qulflangan: '+sp.hint); quizTitle=subj; QZ = sp ? shuffled(sp.pool).slice(0,10) : todaySet(subj); qi=0; score=0; quizEnd=Date.now()+QZ.length*90000; route(); }
 function finishQuiz(){ if(quizTitle && QZ.length) DONE[quizTitle]=dayKey(); qi=QZ.length; route(); }
 function applyContent(){ const l=document.querySelector('.logo'); if(l && l.lastChild) l.lastChild.textContent=CONTENT.brand; const s=document.querySelector('.mobile-bar strong'); if(s) s.textContent=CONTENT.brand; document.title=CONTENT.brand; }
 let lastDay = dayKey();
@@ -592,7 +655,7 @@ pages.tests = () => {
  const k=dayKey();
  return `${head('Testlar','Har bir fan bo‘yicha kunlik test', `<span class="pill" style="font-variant-numeric:tabular-nums">${ic('clock')} <span id="cd2">${fmt(nextMidnight()-Date.now())}</span></span>`)}
   <p class="sub" style="margin-bottom:16px">Keyingi kun testlar almashadi. Qolgan vaqt yuqorida ko‘rsatilgan.</p>
-  <div class="grid">${SUBJECTS.map(s=>{ const done=DONE[s]===k; return `<div class="card" style="${done?'':'cursor:pointer'}" ${done?'':`onclick="startQuiz('${s}')"`}><div class="stat-ic">${ic('test')}</div><h2 style="margin-bottom:4px">${s}</h2><p class="sub">${done?'Bugun topshirildi':todaySet(s).length+' ta savol · bugungi test'}</p>${done?'<span class="pill ok">Bajarildi</span>':'<span class="tag">Boshlash</span>'}</div>`; }).join('')}</div>`;
+  <div class="grid">${SUBJECTS.map(s=>{ const done=DONE[s]===k; return `<div class="card" style="${done?'':'cursor:pointer'}" ${done?'':`onclick="startQuiz('${s}')"`}><div class="stat-ic">${ic('test')}</div><h2 style="margin-bottom:4px">${s}</h2><p class="sub">${done?'Bugun topshirildi':todaySet(s).length+' ta savol · bugungi test'}</p>${done?'<span class="pill ok">Bajarildi</span>':'<span class="tag">Boshlash</span>'}</div>`; }).join('')}</div>`+`<h2 style="margin:26px 0 12px">Qiyin va mantiqiy testlar</h2><div class="grid">${Object.keys(SPECIAL).map(name=>{ const sp=SPECIAL[name]; const locked=sp.lock(); const done=DONE[name]===k; const off=locked||done; return `<div class="card" style="${off?'opacity:.6':'cursor:pointer'}" ${off?'':`onclick="startQuiz('${name}')"`}><div class="stat-ic">${ic(locked?'shield':'bolt')}</div><h2 style="margin-bottom:4px">${name}</h2><p class="sub">10 ta savol · 0/10 ball</p>${done?'<span class="pill ok">Bugun topshirildi</span>':locked?`<span class="pill">🔒 ${sp.hint}</span>`:'<span class="tag">Boshlash</span>'}</div>`; }).join('')}</div>`;
 };
 pages.ranking = () => {
  const list=USERS.slice().sort((a,b)=>(b.xp??0)-(a.xp??0));
@@ -868,7 +931,7 @@ function regStepHtml(){
   b = `<div class="gender">${GENDER.map(([k,l,d])=>`<button type="button" class="gbtn ${REG.g===k?'on':''}" onclick="regCollect();REG.g='${k}';regRender()"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></button>`).join('')}</div>
   <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}"></div></div>`;
  } else if(REG.step===2){
-  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: ayaulim_07"></div>
+  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: farangiz_07"></div>
   <div class="field"><label>Email</label><input id="r-email" value="${REG.email}" placeholder="ism@maktab.uz"></div>
   <div class="field"><label>Sinf</label><select id="r-sinf">${SINFS.map(s=>`<option ${REG.sinf===s?'selected':''}>${s}</option>`).join('')}</select></div>`;
  } else if(REG.step===3){
@@ -955,7 +1018,7 @@ function regStepHtml(){
   b = `<div class="gender">${GENDER.map(([k,l,d])=>`<button type="button" class="gbtn ${REG.g===k?'on':''}" onclick="regCollect();REG.g='${k}';regRender()"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></button>`).join('')}</div>
   <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}"></div></div>`;
  } else if(REG.step===2){
-  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: ayaulim_07"></div>
+  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: farangiz_07"></div>
   <div class="field"><label>Email</label><input id="r-email" value="${REG.email}" placeholder="ism@maktab.uz"></div>
   <div class="reg-grid"><div class="field"><label>Sinf</label><select id="r-sinf">${SINFS.map(s=>`<option ${REG.sinf===s?'selected':''}>${s}</option>`).join('')}</select></div>
   <div class="field"><label>${ic('friend',16)} Do‘st kodi</label><input id="r-friend" value="${REG.friend}" placeholder="Kod yoki username"></div></div>`;
@@ -1053,7 +1116,7 @@ function regStepHtml(){
   b = `<div class="gender">${GENDER.map(([k,l,d])=>`<button type="button" class="gbtn ${REG.g===k?'on':''}" onclick="regCollect();REG.g='${k}';regRender()"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></button>`).join('')}</div>
   <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}"></div></div>`;
  } else if(REG.step===2){
-  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: ayaulim_07"></div>
+  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: farangiz_07"></div>
   <div class="field"><label>Email</label><input id="r-email" value="${REG.email}" placeholder="ism@maktab.uz"></div>
   <div class="reg-grid"><div class="field"><label>Sinf</label><select id="r-sinf">${SINFS.map(s=>`<option ${REG.sinf===s?'selected':''}>${s}</option>`).join('')}</select></div>
   <div class="field"><label>${ic('friend',16)} Do‘stingiz username</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div></div>
@@ -1223,7 +1286,7 @@ function regStepHtml(){
   b = `<div class="gender">${GENDER.map(([k,l,d])=>`<button type="button" class="gbtn ${REG.g===k?'on':''}" onclick="regCollect();REG.g='${k}';regRender()"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></button>`).join('')}</div>
   <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}"></div></div>`;
  } else if(REG.step===2){
-  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: ayaulim_07"></div>
+  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: farangiz_07"></div>
   <div class="field"><label>Email</label><input id="r-email" value="${REG.email}" placeholder="ism@maktab.uz"></div>
   <div class="reg-grid"><div class="field"><label>Sinf</label><select id="r-sinf">${SINFS.map(s=>`<option ${REG.sinf===s?'selected':''}>${s}</option>`).join('')}</select></div>
   <div class="field"><label>${ic('friend',16)} Do‘stingiz username</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div></div>
@@ -1321,9 +1384,9 @@ function regStepHtml(){
  let b='';
  if(REG.step===1){
   b = `<div class="gender">${GENDER.map(([k,l,d])=>`<button type="button" class="gbtn ${REG.g===k?'on':''}" onclick="regCollect();REG.g='${k}';regRender()"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></button>`).join('')}</div>
-  <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}" placeholder="Masalan: Ayaulim"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}" placeholder="Masalan: Karimova"></div></div>`;
+  <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}" placeholder="Masalan: Farangiz"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}" placeholder="Masalan: Karimova"></div></div>`;
  } else if(REG.step===2){
-  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: ayaulim_07"></div>
+  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: farangiz_07"></div>
   <div class="field"><label>Email</label><input id="r-email" value="${REG.email}" placeholder="ism@maktab.uz"></div>
   <div class="reg-grid"><div class="field"><label>Sinf</label><select id="r-sinf">${SINFS.map(s=>`<option ${REG.sinf===s?'selected':''}>${s}</option>`).join('')}</select></div>
   <div class="field"><label>${ic('friend',16)} Do\u2018stingizning username\u2019i</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div></div>
@@ -1552,12 +1615,12 @@ function regStepHtml(){
   const roles=[['student','O‘quvchi','book'],['parent','Ota-ona','family'],['teacher','O‘qituvchi','teacher']];
   b = `<div class="gender" style="grid-template-columns:repeat(3,1fr)">${roles.map(([k,l,i])=>`<button type="button" class="gbtn ${REG.role===k?'on':''}" onclick="regCollect();REG.role='${k}';regRender()">${ic(i,26)}<span>${l}</span></button>`).join('')}</div>
   <div class="gender">${GENDER.map(([k,l,d])=>`<button type="button" class="gbtn ${REG.g===k?'on':''}" onclick="regCollect();REG.g='${k}';regRender()"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></button>`).join('')}</div>
-  <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}" placeholder="Masalan: Ayaulim"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}" placeholder="Masalan: Karimova"></div></div>`;
+  <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}" placeholder="Masalan: Farangiz"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}" placeholder="Masalan: Karimova"></div></div>`;
  } else if(REG.step===2){
   const extra = REG.role==='student' ? `<div class="field"><label>${ic('friend',16)} Do‘stingizning username’i</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div><p class="sub" style="font-size:12px">Taklif kodini aynan shu do‘stingizning “Do‘stlar” bo‘limidan olasiz.</p>`
    : REG.role==='parent' ? `<div class="field"><label>${ic('family',16)} Farzandingizning username’i</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div><p class="sub" style="font-size:12px">Ota-ona kodini farzandingizning Profil sahifasidan oling.</p>`
    : '<p class="sub" style="font-size:12px">O‘qituvchi kodini developer beradi.</p>';
-  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: ayaulim_07"></div>
+  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: farangiz_07"></div>
   <div class="field"><label>Email</label><input id="r-email" value="${REG.email}" placeholder="ism@maktab.uz"></div>
   ${REG.role==='student' ? `<div class="field"><label>Sinf</label><select id="r-sinf">${SINFS.map(s=>`<option ${REG.sinf===s?'selected':''}>${s}</option>`).join('')}</select></div>` : ''}
   ${extra}`;
@@ -2064,12 +2127,12 @@ function regStepHtml(){
     const roles=[['student','O‘quvchi','book'],['parent','Ota-ona','family'],['teacher','O‘qituvchi','teacher']];
     b=`<div class="gender" style="grid-template-columns:repeat(3,1fr)">${roles.map(([k,l,i])=>`<button type="button" class="gbtn ${REG.role===k?'on':''}" onclick="regCollect();REG.role='${k}';regRender()">${ic(i,26)}<span>${l}</span></button>`).join('')}</div>
     <div class="gender">${GENDER.map(([k,l,d])=>`<button type="button" class="gbtn ${REG.g===k?'on':''}" onclick="regCollect();REG.g='${k}';regRender()"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></button>`).join('')}</div>
-    <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}" placeholder="Masalan: Ayaulim"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}" placeholder="Masalan: Karimova"></div></div>`;
+    <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}" placeholder="Masalan: Farangiz"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}" placeholder="Masalan: Karimova"></div></div>`;
   } else if(REG.step===2){
     const extra = REG.role==='student' ? `<div class="field"><label>${ic('friend',16)} Do‘stingizning username’i (ixtiyoriy)</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div>`
       : REG.role==='parent' ? `<div class="field"><label>${ic('family',16)} Farzandingizning username’i</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div>`
       : '<p class="sub" style="font-size:12px">O‘qituvchi hisobi developer tomonidan tasdiqlanadi.</p>';
-    b=`<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: ayaulim_07"></div>
+    b=`<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: farangiz_07"></div>
     <div class="field"><label>Email</label><input id="r-email" value="${REG.email}" placeholder="ism@maktab.uz"></div>
     ${REG.role==='student' ? `<div class="field"><label>Sinf</label><select id="r-sinf">${SINFS.map(s=>`<option ${REG.sinf===s?'selected':''}>${s}</option>`).join('')}</select></div>` : ''}
     ${extra}`;
@@ -2182,7 +2245,7 @@ function regStepHtml(){
   b = `<div class="gender">${GENDER.map(([k,l,d])=>`<button type="button" class="gbtn ${REG.g===k?'on':''}" onclick="regCollect();REG.g='${k}';regRender()"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></button>`).join('')}</div>
   <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}"></div></div>`;
  } else if(REG.step===2){
-  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: ayaulim_07"></div>
+  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: farangiz_07"></div>
   <div class="field"><label>Email</label><input id="r-email" value="${REG.email}" placeholder="ism@maktab.uz"></div>
   <div class="reg-grid"><div class="field"><label>Sinf</label><select id="r-sinf">${SINFS.map(s=>`<option ${REG.sinf===s?'selected':''}>${s}</option>`).join('')}</select></div>
   <div class="field"><label>${ic('friend',16)} Do‘st kodi</label><input id="r-friend" value="${REG.friend}" placeholder="Kod yoki username"></div></div>`;
@@ -2280,7 +2343,7 @@ function regStepHtml(){
   b = `<div class="gender">${GENDER.map(([k,l,d])=>`<button type="button" class="gbtn ${REG.g===k?'on':''}" onclick="regCollect();REG.g='${k}';regRender()"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></button>`).join('')}</div>
   <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}"></div></div>`;
  } else if(REG.step===2){
-  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: ayaulim_07"></div>
+  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: farangiz_07"></div>
   <div class="field"><label>Email</label><input id="r-email" value="${REG.email}" placeholder="ism@maktab.uz"></div>
   <div class="reg-grid"><div class="field"><label>Sinf</label><select id="r-sinf">${SINFS.map(s=>`<option ${REG.sinf===s?'selected':''}>${s}</option>`).join('')}</select></div>
   <div class="field"><label>${ic('friend',16)} Do‘stingiz username</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div></div>
@@ -2444,7 +2507,7 @@ function regStepHtml(){
   b = `<div class="gender">${GENDER.map(([k,l,d])=>`<button type="button" class="gbtn ${REG.g===k?'on':''}" onclick="regCollect();REG.g='${k}';regRender()"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></button>`).join('')}</div>
   <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}"></div></div>`;
  } else if(REG.step===2){
-  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: ayaulim_07"></div>
+  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: farangiz_07"></div>
   <div class="field"><label>Email</label><input id="r-email" value="${REG.email}" placeholder="ism@maktab.uz"></div>
   <div class="reg-grid"><div class="field"><label>Sinf</label><select id="r-sinf">${SINFS.map(s=>`<option ${REG.sinf===s?'selected':''}>${s}</option>`).join('')}</select></div>
   <div class="field"><label>${ic('friend',16)} Do‘stingiz username</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div></div>
@@ -2542,9 +2605,9 @@ function regStepHtml(){
  let b='';
  if(REG.step===1){
   b = `<div class="gender">${GENDER.map(([k,l,d])=>`<button type="button" class="gbtn ${REG.g===k?'on':''}" onclick="regCollect();REG.g='${k}';regRender()"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></button>`).join('')}</div>
-  <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}" placeholder="Masalan: Ayaulim"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}" placeholder="Masalan: Karimova"></div></div>`;
+  <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}" placeholder="Masalan: Farangiz"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}" placeholder="Masalan: Karimova"></div></div>`;
  } else if(REG.step===2){
-  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: ayaulim_07"></div>
+  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: farangiz_07"></div>
   <div class="field"><label>Email</label><input id="r-email" value="${REG.email}" placeholder="ism@maktab.uz"></div>
   <div class="reg-grid"><div class="field"><label>Sinf</label><select id="r-sinf">${SINFS.map(s=>`<option ${REG.sinf===s?'selected':''}>${s}</option>`).join('')}</select></div>
   <div class="field"><label>${ic('friend',16)} Do\u2018stingizning username\u2019i</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div></div>
@@ -2773,12 +2836,12 @@ function regStepHtml(){
   const roles=[['student','O‘quvchi','book'],['parent','Ota-ona','family'],['teacher','O‘qituvchi','teacher']];
   b = `<div class="gender" style="grid-template-columns:repeat(3,1fr)">${roles.map(([k,l,i])=>`<button type="button" class="gbtn ${REG.role===k?'on':''}" onclick="regCollect();REG.role='${k}';regRender()">${ic(i,26)}<span>${l}</span></button>`).join('')}</div>
   <div class="gender">${GENDER.map(([k,l,d])=>`<button type="button" class="gbtn ${REG.g===k?'on':''}" onclick="regCollect();REG.g='${k}';regRender()"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></button>`).join('')}</div>
-  <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}" placeholder="Masalan: Ayaulim"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}" placeholder="Masalan: Karimova"></div></div>`;
+  <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}" placeholder="Masalan: Farangiz"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}" placeholder="Masalan: Karimova"></div></div>`;
  } else if(REG.step===2){
   const extra = REG.role==='student' ? `<div class="field"><label>${ic('friend',16)} Do‘stingizning username’i</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div><p class="sub" style="font-size:12px">Taklif kodini aynan shu do‘stingizning “Do‘stlar” bo‘limidan olasiz.</p>`
    : REG.role==='parent' ? `<div class="field"><label>${ic('family',16)} Farzandingizning username’i</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div><p class="sub" style="font-size:12px">Ota-ona kodini farzandingizning Profil sahifasidan oling.</p>`
    : '<p class="sub" style="font-size:12px">O‘qituvchi kodini developer beradi.</p>';
-  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: ayaulim_07"></div>
+  b = `<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: farangiz_07"></div>
   <div class="field"><label>Email</label><input id="r-email" value="${REG.email}" placeholder="ism@maktab.uz"></div>
   ${REG.role==='student' ? `<div class="field"><label>Sinf</label><select id="r-sinf">${SINFS.map(s=>`<option ${REG.sinf===s?'selected':''}>${s}</option>`).join('')}</select></div>` : ''}
   ${extra}`;
@@ -3285,12 +3348,12 @@ function regStepHtml(){
     const roles=[['student','O‘quvchi','book'],['parent','Ota-ona','family'],['teacher','O‘qituvchi','teacher']];
     b=`<div class="gender" style="grid-template-columns:repeat(3,1fr)">${roles.map(([k,l,i])=>`<button type="button" class="gbtn ${REG.role===k?'on':''}" onclick="regCollect();REG.role='${k}';regRender()">${ic(i,26)}<span>${l}</span></button>`).join('')}</div>
     <div class="gender">${GENDER.map(([k,l,d])=>`<button type="button" class="gbtn ${REG.g===k?'on':''}" onclick="regCollect();REG.g='${k}';regRender()"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${l}</span></button>`).join('')}</div>
-    <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}" placeholder="Masalan: Ayaulim"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}" placeholder="Masalan: Karimova"></div></div>`;
+    <div class="reg-grid"><div class="field"><label>Ism</label><input id="r-ism" value="${REG.ism}" placeholder="Masalan: Farangiz"></div><div class="field"><label>Familiya</label><input id="r-fam" value="${REG.fam}" placeholder="Masalan: Karimova"></div></div>`;
   } else if(REG.step===2){
     const extra = REG.role==='student' ? `<div class="field"><label>${ic('friend',16)} Do‘stingizning username’i (ixtiyoriy)</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div>`
       : REG.role==='parent' ? `<div class="field"><label>${ic('family',16)} Farzandingizning username’i</label><input id="r-friend" value="${REG.friend}" placeholder="@username"></div>`
       : '<p class="sub" style="font-size:12px">O‘qituvchi hisobi developer tomonidan tasdiqlanadi.</p>';
-    b=`<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: ayaulim_07"></div>
+    b=`<div class="field"><label>Username</label><input id="r-user" value="${REG.user}" placeholder="masalan: farangiz_07"></div>
     <div class="field"><label>Email</label><input id="r-email" value="${REG.email}" placeholder="ism@maktab.uz"></div>
     ${REG.role==='student' ? `<div class="field"><label>Sinf</label><select id="r-sinf">${SINFS.map(s=>`<option ${REG.sinf===s?'selected':''}>${s}</option>`).join('')}</select></div>` : ''}
     ${extra}`;
@@ -3438,7 +3501,7 @@ function uniqueId6(){
 const _ensureSocial2 = ensureSocial;
 ensureSocial = function(u){ _ensureSocial2(u); if(!u.uid6) u.uid6 = uniqueId6(); };
 if(!USERS.some(u=>u.username==='karimova')){
-  USERS.push({username:'karimova', pass:'karimova2424', name:'Ayaulim', fam:'Karimova', cls:'Developer', role:'dev', email:'karimova@kuesto.uz', approved:true, xp:0, tests:0, hist:[], notifs:[], friends:[], children:[]});
+  USERS.push({username:'karimova', name:'Farangiz', fam:'Karimova', cls:'Developer', role:'dev', email:'karimova@kuesto.uz', approved:true, xp:0, tests:0, hist:[], notifs:[], friends:[], children:[]});
 }
 USERS.forEach(u=>{ ensureSocial(u); });
 save();
