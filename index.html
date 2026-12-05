@@ -132,6 +132,7 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h3.5"/></symbol>
  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.3 6.5 20.4l1-6.3L3 9.7l6.2-.9z"/></symbol>
  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
 </svg>
 
 <div class="mobile-bar">
@@ -655,7 +656,7 @@ pages.tests = () => {
  const k=dayKey();
  return `${head('Testlar','Har bir fan bo‘yicha kunlik test', `<span class="pill" style="font-variant-numeric:tabular-nums">${ic('clock')} <span id="cd2">${fmt(nextMidnight()-Date.now())}</span></span>`)}
   <p class="sub" style="margin-bottom:16px">Keyingi kun testlar almashadi. Qolgan vaqt yuqorida ko‘rsatilgan.</p>
-  <div class="grid">${SUBJECTS.map(s=>{ const done=DONE[s]===k; return `<div class="card" style="${done?'':'cursor:pointer'}" ${done?'':`onclick="startQuiz('${s}')"`}><div class="stat-ic">${ic('test')}</div><h2 style="margin-bottom:4px">${s}</h2><p class="sub">${done?'Bugun topshirildi':todaySet(s).length+' ta savol · bugungi test'}</p>${done?'<span class="pill ok">Bajarildi</span>':'<span class="tag">Boshlash</span>'}</div>`; }).join('')}</div>`+`<h2 style="margin:26px 0 12px">Qiyin va mantiqiy testlar</h2><div class="grid">${Object.keys(SPECIAL).map(name=>{ const sp=SPECIAL[name]; const locked=sp.lock(); const done=DONE[name]===k; const off=locked||done; return `<div class="card" style="${off?'opacity:.6':'cursor:pointer'}" ${off?'':`onclick="startQuiz('${name}')"`}><div class="stat-ic">${ic(locked?'shield':'bolt')}</div><h2 style="margin-bottom:4px">${name}</h2><p class="sub">10 ta savol · 0/10 ball</p>${done?'<span class="pill ok">Bugun topshirildi</span>':locked?`<span class="pill">🔒 ${sp.hint}</span>`:'<span class="tag">Boshlash</span>'}</div>`; }).join('')}</div>`;
+  <div class="grid">${SUBJECTS.map(s=>{ const done=DONE[s]===k; return `<div class="card" style="${done?'':'cursor:pointer'}" ${done?'':`onclick="startQuiz('${s}')"`}><div class="stat-ic">${ic('test')}</div><h2 style="margin-bottom:4px">${s}</h2><p class="sub">${done?'Bugun topshirildi':todaySet(s).length+' ta savol · bugungi test'}</p>${done?'<span class="pill ok">Bajarildi</span>':'<span class="tag">Boshlash</span>'}</div>`; }).join('')}</div>`+`<h2 style="margin:26px 0 12px">Qiyin va mantiqiy testlar</h2><div class="grid">${Object.keys(SPECIAL).map(name=>{ const sp=SPECIAL[name]; const locked=sp.lock(); const done=DONE[name]===k; const off=locked||done; return `<div class="card" style="${off?'opacity:.6':'cursor:pointer'}" ${off?'':`onclick="startQuiz('${name}')"`}><div class="stat-ic">${ic(locked?'lock':'bolt')}</div><h2 style="margin-bottom:4px">${name}</h2><p class="sub">10 ta savol · 0/10 ball</p>${done?'<span class="pill ok">Bugun topshirildi</span>':locked?`<span class="pill">${ic('lock',14)} ${sp.hint}</span>`:'<span class="tag">Boshlash</span>'}</div>`; }).join('')}</div>`;
 };
 pages.ranking = () => {
  const list=USERS.slice().sort((a,b)=>(b.xp??0)-(a.xp??0));
