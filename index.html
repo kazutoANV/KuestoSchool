@@ -624,7 +624,7 @@ const SPECIAL = {
  'Qiyin testlar': {pool:HARD_POOL, hint:'avval barcha kunlik testlarni topshiring', lock:()=>!SUBJECTS.every(s=>DONE[s]===dayKey())},
  'Mantiqiy savollar': {pool:LOGIC_POOL, hint:'avval bugungi "Qiyin testlar"ni topshiring', lock:()=>DONE['Qiyin testlar']!==dayKey()}
 };
-const LOCK_SVG = '<svg class="ic"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const LOCK_SVG = '<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const LOCK_SVG_S = LOCK_SVG.replace('class="ic"','class="ic" style="width:14px;height:14px"');
 function shuffled(a){ const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; }
 let DONE = {};
